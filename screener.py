@@ -146,7 +146,6 @@ def calculate_trade_economics(mode: str, side: str, entry: float, stop: float, t
     while qty > 0 and total_stop_loss(qty) > max_risk_budget:
         qty -= 1
 
-    # Compute unit R:R using 1 share (or actual qty if >=1) for comparison
     eval_qty = qty if qty >= 1 else 1
     loss_eval = total_stop_loss(eval_qty)
     prof_eval = total_target_profit(eval_qty)
@@ -175,7 +174,6 @@ def find_target_1(mode: str, side: str, entry: float, stop: float, atr: float) -
     if risk_ps <= 0:
         return None, None, "Zero stop distance"
 
-    # Smallest capital tier that can afford 1 share within 1% risk rule
     min_cap_for_1_share = max(entry * 1.05, risk_ps * 110.0)
     tiers = [10000.0, 25000.0, 50000.0, 100000.0, 250000.0, 500000.0, 1000000.0, min_cap_for_1_share]
     tiers = sorted(set(t for t in tiers if t >= entry and int(math.floor((0.01 * t) / risk_ps)) >= 1))
@@ -185,7 +183,6 @@ def find_target_1(mode: str, side: str, entry: float, stop: float, atr: float) -
     step = entry * 0.0005  # 0.05% of price
     direction = 1.0 if side == "BUY" else -1.0
 
-    # Start at 2R distance
     dist = 2.0 * risk_ps
     t1 = None
     for _ in range(1000):
@@ -322,7 +319,7 @@ def fetch_fii_dii() -> tuple[list[dict], str]:
 
 
 # ---------------------------------------------------------------------------
-# 3. YAHOO FINANCE BATCH + SINGLE RETRY DOWNLOADER
+# 3. YAHOO FINANCE BATCH + SINGLE RETRY DOWNLOADER (PACED)
 # ---------------------------------------------------------------------------
 def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size: int = 35) -> dict[str, pd.DataFrame]:
     results: dict[str, pd.DataFrame] = {}
@@ -400,72 +397,6 @@ def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size
     print(f"Downloaded {len(results)}/{len(tickers)} tickers for {period} {interval}")
     return results
 
-    for i in range(0, len(tickers), batch_size):
-        chunk = tickers[i : i + batch_size]
-        try:
-            raw = yf.download(
-                tickers=chunk,
-                period=period,
-                interval=interval,
-                group_by="ticker",
-                auto_adjust=False,
-                threads=False,
-                progress=False,
-            )
-            if raw is None or raw.empty:
-                failed.extend(chunk)
-                continue
-
-            if len(chunk) == 1:
-                t = chunk[0]
-                df = raw.copy()
-                if isinstance(df.columns, pd.MultiIndex):
-                    df.columns = df.columns.get_level_values(0)
-                df = df.dropna(how="all")
-                if not df.empty:
-                    results[t] = df
-                else:
-                    failed.append(t)
-            else:
-                for t in chunk:
-                    try:
-                        if t in raw.columns.get_level_values(0):
-                            df = raw[t].dropna(how="all")
-                            if not df.empty:
-                                results[t] = df
-                            else:
-                                failed.append(t)
-                        else:
-                            failed.append(t)
-                    except Exception:
-                        failed.append(t)
-        except Exception:
-            failed.extend(chunk)
-
-    # Retry failed tickers one by one
-    for t in failed:
-        if t in results:
-            continue
-        try:
-            df = yf.download(
-                tickers=t,
-                period=period,
-                interval=interval,
-                auto_adjust=False,
-                threads=False,
-                progress=False,
-            )
-            if df is not None and not df.empty:
-                if isinstance(df.columns, pd.MultiIndex):
-                    df.columns = df.columns.get_level_values(0)
-                df = df.dropna(how="all")
-                if not df.empty:
-                    results[t] = df
-        except Exception:
-            pass
-
-    return results
-
 
 def normalize_ts_index(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
@@ -485,7 +416,6 @@ def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_liv
     if df_raw is None or df_raw.empty:
         return None
     df = df_raw.copy()
-    # Ensure timezone-aware dates in IST
     idx = pd.to_datetime(df.index)
     if idx.tz is None:
         df["dt_date"] = idx.date
@@ -673,7 +603,6 @@ def compute_intraday_metrics(
     if df_5m_raw is None or df_5m_raw.empty:
         return None
     df = normalize_ts_index(df_5m_raw)
-    # Only completed 5-minute bars (bar start + 5 minutes <= run time)
     cutoff = asof_ist - dt.timedelta(minutes=5)
     df = df[df.index <= cutoff].copy()
     if df.empty:
@@ -726,7 +655,6 @@ def compute_intraday_metrics(
     low_last_6 = float(last_6["Low"].min())
     high_last_6 = float(last_6["High"].max())
 
-    # Relative volume: today's cumulative volume vs average cumulative volume up to same time on previous 4 sessions
     last_bar_time = today_bars.index[-1].time()
     today_cum_vol = float(v.sum())
     prev_dates = sorted([d for d in df["s_date"].unique() if d < session_date])[-4:]
@@ -865,7 +793,6 @@ def evaluate_stock(
             elif rv >= 1.0:
                 s_vol += 2
         else:
-            # Swing mode: check if last session volume exceeded 20d avg
             s_vol += 2
 
         if (side == "BUY" and daily["obv_rising"]) or (side == "SELL" and not daily["obv_rising"]):
@@ -920,7 +847,6 @@ def evaluate_stock(
             if (side == "BUY" and daily["close_pos"] >= 0.7) or (side == "SELL" and daily["close_pos"] <= 0.3):
                 s_pa += 3
         else:
-            # Swing mode (BUY only evaluated for swing)
             if side == "BUY":
                 if abs(daily["high_20d"] - price) <= 0.5 * daily["atr14"]:
                     s_pa += 6
@@ -978,7 +904,6 @@ def evaluate_stock(
     sell_score, sell_bd, sell_ev = score_side("SELL")
 
     if mode == "swing":
-        # Cash segment cannot hold shorts overnight -> Swing is long-only
         side, score, breakdown, evidence = "BUY", buy_score, buy_bd, buy_ev
     else:
         if buy_score >= sell_score:
@@ -1041,7 +966,6 @@ def evaluate_stock(
 
         if side == "BUY":
             entry = round(intra["or_high"] * 1.0005, 2)
-            # Rule 3: Missed entry check (> 0.3% beyond entry)
             if price > entry * 1.003:
                 base_record["status"] = "MISSED"
                 base_record["reject_reason"] = (
@@ -1052,7 +976,6 @@ def evaluate_stock(
                 base_record["reject_reason"] = f"Price {price:.2f} is more than 0.6x ATR ({0.6*atr:.2f}) away from trigger {entry:.2f}"
                 return base_record
 
-            # Rule 4: Stop placement
             stop = round(intra["or_low"] * 0.9995, 2)
             risk_pct = (entry - stop) / entry
             if risk_pct > 0.015:
@@ -1096,7 +1019,6 @@ def evaluate_stock(
                 return base_record
             trigger_words = f"Sell stop-limit below 15-min Opening Range Low ({intra['or_low']:.2f}) at Rs {entry:.2f}"
     else:
-        # Rule 5: Swing (long only)
         entry = round(daily["prev_high"] * 1.001, 2)
         raw_stop = max(daily["swing_low_5"] * 0.998, entry - 2.0 * atr)
         if (entry - raw_stop) < 0.5 * atr:
@@ -1108,13 +1030,11 @@ def evaluate_stock(
             return base_record
         trigger_words = f"Buy stop above prior session high ({daily['prev_high']:.2f}) at Rs {entry:.2f}"
 
-    # Rule 6: Target 1 (net 2:1 R:R at smallest tier buying >= 1 share)
     t1, t2_raw, t1_err = find_target_1(mode, side, entry, stop, atr)
     if t1 is None:
         base_record["reject_reason"] = t1_err
         return base_record
 
-    # Rule 7: Obstruction check between entry and T1
     if side == "BUY":
         levels = [
             ("Previous-day high", daily["prev_high"]),
@@ -1123,7 +1043,6 @@ def evaluate_stock(
             ("52-week high", daily["high_52w"]),
             ("Upper Bollinger Band", daily["bb_upper"]),
         ]
-        # For swing entry, entry itself is prev_high * 1.001 so prev_high is below entry
         for lvl_name, lvl_val in levels:
             if entry < lvl_val < t1:
                 base_record["reject_reason"] = f"Blocked by {lvl_name} ({lvl_val:.2f}) lying between entry ({entry:.2f}) and T1 ({t1:.2f})"
@@ -1141,7 +1060,6 @@ def evaluate_stock(
                 base_record["reject_reason"] = f"Blocked by {lvl_name} ({lvl_val:.2f}) lying between entry ({entry:.2f}) and T1 ({t1:.2f})"
                 return base_record
 
-    # Rule 8: Target 2 = 3R or just before next obstruction if closer
     t2 = t2_raw
     if side == "BUY":
         above_t1 = [lvl_val for _, lvl_val in levels if t1 < lvl_val < t2_raw]
@@ -1156,11 +1074,9 @@ def evaluate_stock(
         if t2 >= t1:
             t2 = None
 
-    # Precompute reference economics at Rs 10k / 25k / 50k
     econ_10k = calculate_trade_economics(mode, side, entry, stop, t1, 10000.0)
     econ_25k = calculate_trade_economics(mode, side, entry, stop, t1, 25000.0)
     econ_50k = calculate_trade_economics(mode, side, entry, stop, t1, 50000.0)
-    # Reference net R:R at 50k (or 10k if feasible)
     ref_econ = econ_10k if econ_10k["feasible"] else (econ_25k if econ_25k["feasible"] else econ_50k)
 
     grade = "High-conviction" if score >= 85 else "Watchlist grade"
@@ -1291,8 +1207,8 @@ def main():
     # 4. Download NIFTY 200 Stock Data
     symbols = constituents_df["Symbol"].tolist()
     yf_tickers = [f"{s}.NS" for s in symbols]
-    stock_daily_map = download_yf_batch(yf_tickers, period="2y", interval="1d", batch_size=50)
-    stock_5m_map = download_yf_batch(yf_tickers, period=intraday_period, interval="5m", batch_size=50) if has_session_today else {}
+    stock_daily_map = download_yf_batch(yf_tickers, period="2y", interval="1d", batch_size=35)
+    stock_5m_map = download_yf_batch(yf_tickers, period=intraday_period, interval="5m", batch_size=35) if has_session_today else {}
 
     # 5. Compute Stock Indicators & Breadth
     stock_records = []
@@ -1564,7 +1480,6 @@ def main():
         else:
             global_table.append({"name": label, "symbol": tkr, "close": None, "day_pct": None, "date": "unavailable"})
 
-    # Verdict headline
     n_qual = len(qualified)
     if not has_session_today and n_qual == 0:
         verdict_headline = "No session today. No trade"
@@ -1589,7 +1504,6 @@ def main():
     if "unavailable" in fii_source:
         unavailable_items.append("NSE FII/DII Cash Flows (blocked on cloud IP)")
 
-    # System Status block values
     data_verified = "YES" if (nifty_daily_ind is not None and len(stock_records) >= 20) else "NO"
     regime_identified = "YES" if regime_label else "NO"
     eligible_screened = "YES" if len(stock_records) >= 20 else "NO"
