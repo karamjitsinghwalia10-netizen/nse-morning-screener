@@ -7,5 +7,14 @@
     "verdict": "No trade this morning",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-08 17:01 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Sideways",
+    "verdict": "No session today. No trade",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
