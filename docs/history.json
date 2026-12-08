@@ -25,5 +25,14 @@
     "verdict": "No trade this morning",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-07 10:15 IST",
+    "is_replay": true,
+    "mode": "intraday",
+    "regime": "Sideways",
+    "verdict": "No trade this morning",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
