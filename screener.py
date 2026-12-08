@@ -324,9 +324,81 @@ def fetch_fii_dii() -> tuple[list[dict], str]:
 # ---------------------------------------------------------------------------
 # 3. YAHOO FINANCE BATCH + SINGLE RETRY DOWNLOADER
 # ---------------------------------------------------------------------------
-def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size: int = 40) -> dict[str, pd.DataFrame]:
+def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size: int = 35) -> dict[str, pd.DataFrame]:
     results: dict[str, pd.DataFrame] = {}
     failed: list[str] = []
+
+    for i in range(0, len(tickers), batch_size):
+        chunk = tickers[i : i + batch_size]
+        if i > 0:
+            time.sleep(0.5)
+        try:
+            raw = yf.download(
+                tickers=chunk,
+                period=period,
+                interval=interval,
+                group_by="ticker",
+                auto_adjust=False,
+                threads=False,
+                progress=False,
+            )
+            if raw is None or raw.empty:
+                failed.extend(chunk)
+                continue
+
+            if len(chunk) == 1:
+                t = chunk[0]
+                df = raw.copy()
+                if isinstance(df.columns, pd.MultiIndex):
+                    df.columns = df.columns.get_level_values(0)
+                df = df.dropna(how="all")
+                if not df.empty:
+                    results[t] = df
+                else:
+                    failed.append(t)
+            else:
+                lvl0 = raw.columns.get_level_values(0) if isinstance(raw.columns, pd.MultiIndex) else []
+                for t in chunk:
+                    try:
+                        if t in lvl0:
+                            df = raw[t].dropna(how="all")
+                            if not df.empty:
+                                results[t] = df
+                            else:
+                                failed.append(t)
+                        else:
+                            failed.append(t)
+                    except Exception:
+                        failed.append(t)
+        except Exception as exc:
+            print(f"Batch {i} ({period}/{interval}) error: {exc}")
+            failed.extend(chunk)
+
+    # Retry failed tickers one by one (cap retries to avoid long runs if blocked)
+    for t in failed[:30]:
+        if t in results:
+            continue
+        time.sleep(0.25)
+        try:
+            df = yf.download(
+                tickers=t,
+                period=period,
+                interval=interval,
+                auto_adjust=False,
+                threads=False,
+                progress=False,
+            )
+            if df is not None and not df.empty:
+                if isinstance(df.columns, pd.MultiIndex):
+                    df.columns = df.columns.get_level_values(0)
+                df = df.dropna(how="all")
+                if not df.empty:
+                    results[t] = df
+        except Exception:
+            pass
+
+    print(f"Downloaded {len(results)}/{len(tickers)} tickers for {period} {interval}")
+    return results
 
     for i in range(0, len(tickers), batch_size):
         chunk = tickers[i : i + batch_size]
