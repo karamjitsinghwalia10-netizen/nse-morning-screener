@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Morning Screener</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #38bdf8;
+        --accent-soft: #0c4a6e;
+        --green: #4ade80;
+        --green-bg: #052e16;
+        --red: #f87171;
+        --red-bg: #450a0a;
+        --amber: #fbbf24;
+        --amber-bg: #451a03;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .replay-banner {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    h1 { font-size: 1.75rem; margin: 0 0 6px 0; line-height: 1.2; }
+    h2 { font-size: 1.2rem; margin: 0 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.05rem; margin: 0 0 8px 0; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-blue { background: var(--accent-soft); color: var(--accent); }
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); }
+    .metric-val { font-size: 1.05rem; font-weight: 700; font-family: var(--mono); }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .cap-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .cap-bar input {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 1rem;
+      width: 140px;
+    }
+    .cap-bar button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .cap-bar button:hover { border-color: var(--accent); color: var(--accent); }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    .score-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    .sb-seg { height: 100%; }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .rule-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .sys-status {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      white-space: pre-wrap;
+    }
+    details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="card">Loading screener report...</div>
+</div>
+
+<script id="screener-data" type="application/json">
+{
+  "meta": {
+    "is_replay": false,
+    "run_ts": "Not yet executed",
+    "session_date": "unavailable",
+    "mode": "swing",
+    "session_note": "Run the GitHub Actions workflow once to populate live market data.",
+    "verdict_headline": "Awaiting first screener run"
+  },
+  "regime": { "label": "Sideways", "points": 0, "reasons": ["No run data yet"], "global_view": "unavailable" },
+  "summary": { "nifty": null, "banknifty": null, "sensex": null, "vix": null, "advancers": 0, "decliners": 0, "screened_count": 0, "nifty_closes_30": [] },
+  "indices_table": [],
+  "global_table": [],
+  "sectors": { "leaders": [], "laggards": [] },
+  "fii_dii": { "rows": [], "source": "unavailable" },
+  "fo_ban": { "symbols": [], "source": "unavailable" },
+  "qualified": [],
+  "missed_or_rejected": [],
+  "top_40": [],
+  "sources": { "nifty200": "unavailable", "delivery": "unavailable", "fii_dii": "unavailable", "fo_ban": "unavailable", "yahoo": "unavailable", "unavailable": [] },
+  "system_status": {
+    "market_data_verified": "NO",
+    "market_regime_identified": "NO",
+    "eligible_stocks_screened": "NO",
+    "risk_calculations_verified": "NO",
+    "min_2_to_1_net_rr_achieved": "NO",
+    "qualifying_opportunities": 0,
+    "final_decision": "NO TRADE"
+  }
+}
+</script>
+
+<script>
+(function() {
+  function esc(v) {
+    if (v === null || v === undefined) return "unavailable";
+    return String(v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtNum(v, dec = 2) {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "unavailable";
+    return Number(v).toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function fmtPct(v) {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "unavailable";
+    const n = Number(v);
+    const cls = n > 0 ? "pos" : (n < 0 ? "neg" : "");
+    return `<span class="${cls}">${n > 0 ? "+" : ""}${n.toFixed(2)}%</span>`;
+  }
+
+  // Exact 1:1 mirror of Python calculate_trade_economics()
+  function calcEconomics(mode, side, entry, stop, target, capital) {
+    const isIntraday = (mode === "intraday");
+    const slipRate = 0.0005;
+    let effEntry, effStop, effTarget, rawRisk, rawReward;
+    if (side === "BUY") {
+      effEntry = entry * (1 + slipRate);
+      effStop = stop * (1 - slipRate);
+      effTarget = target * (1 - slipRate);
+      rawRisk = entry - stop;
+      rawReward = target - entry;
+    } else {
+      effEntry = entry * (1 - slipRate);
+      effStop = stop * (1 + slipRate);
+      effTarget = target * (1 + slipRate);
+      rawRisk = stop - entry;
+      rawReward = entry - target;
+    }
+
+    function legCharges(buyVal, sellVal) {
+      const turnover = buyVal + sellVal;
+      const brokBuy = buyVal > 0 ? Math.min(20.0, 0.0003 * buyVal) : 0.0;
+      const brokSell = sellVal > 0 ? Math.min(20.0, 0.0003 * sellVal) : 0.0;
+      const brokerage = brokBuy + brokSell;
+      let stt, stamp, dp;
+      if (isIntraday) {
+        stt = 0.00025 * sellVal;
+        stamp = 0.00003 * buyVal;
+        dp = 0.0;
+      } else {
+        stt = 0.001 * turnover;
+        stamp = 0.00015 * buyVal;
+        dp = sellVal > 0 ? 15.93 : 0.0;
+      }
+      const exch = 0.0000297 * turnover;
+      const sebi = (10.0 / 1e7) * turnover;
+      const gst = 0.18 * (brokerage + exch + sebi);
+      return brokerage + stt + exch + sebi + stamp + gst + dp;
+    }
+
+    function totalStopLoss(qty) {
+      if (qty <= 0) return 0.0;
+      const buyV = side === "BUY" ? effEntry * qty : effStop * qty;
+      const sellV = side === "BUY" ? effStop * qty : effEntry * qty;
+      const grossLoss = Math.max(0.0, buyV - sellV);
+      return grossLoss + legCharges(buyV, sellV);
+    }
+
+    function totalTargetProfit(qty) {
+      if (qty <= 0) return 0.0;
+      const buyV = side === "BUY" ? effEntry * qty : effTarget * qty;
+      const sellV = side === "BUY" ? effTarget * qty : effEntry * qty;
+      const grossProfit = sellV - buyV;
+      return grossProfit - legCharges(buyV, sellV);
+    }
+
+    const maxRiskBudget = 0.01 * capital;
+    if (rawRisk <= 0 || entry <= 0 || capital <= 0) {
+      return { qty: 0, feasible: false, capital_used: 0, max_loss: 0, profit_t1: 0, net_rr: 0, gross_rr: 0 };
+    }
+
+    let qty = min(
+      Math.floor(maxRiskBudget / rawRisk),
+      Math.floor(capital / entry)
+    );
+    while (qty > 0 && totalStopLoss(qty) > maxRiskBudget) {
+      qty -= 1;
+    }
+
+    const evalQty = qty >= 1 ? qty : 1;
+    const lossEval = totalStopLoss(evalQty);
+    const profEval = totalTargetProfit(evalQty);
+    const netRr = lossEval > 0 ? (profEval / lossEval) : 0.0;
+    const grossRr = rawRisk > 0 ? (rawReward / rawRisk) : 0.0;
+
+    return {
+      qty: qty,
+      feasible: qty >= 1,
+      capital_used: qty * entry,
+      max_loss: totalStopLoss(qty),
+      profit_t1: totalTargetProfit(qty),
+      net_rr: netRr,
+      gross_rr: grossRr
+    };
+  }
+
+  function renderNiftySvg(closes) {
+    if (!Array.isArray(closes) || closes.length < 2) return "";
+    const w = 320, h = 64, pad = 6;
+    const minV = Math.min(...closes);
+    const maxV = Math.max(...closes);
+    const span = (maxV - minV) || 1;
+    const pts = closes.map((val, i) => {
+      const x = pad + (i / (closes.length - 1)) * (w - 2 * pad);
+      const y = h - pad - ((val - minV) / span) * (h - 2 * pad);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+    const stroke = closes[closes.length - 1] >= closes[0] ? "#16a34a" : "#dc2626";
+    return `
+      <div style="margin-top:12px;">
+        <div class="metric-label">NIFTY 50 — Last ${closes.length} Completed Closes</div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:360px;height:64px;display:block;">
+          <polyline fill="none" stroke="${stroke}" stroke-width="2.2" points="${pts}" />
+        </svg>
+      </div>`;
+  }
+
+  const rawData = JSON.parse(document.getElementById("screener-data").textContent);
+  let userCapital = Number(localStorage.getItem("nse_screener_cap")) || 10000;
+  if (userCapital < 1000) userCapital = 10000;
+
+  function render() {
+    const d = rawData;
+    const app = document.getElementById("app");
+    const regCls = d.regime.label.includes("bullish") ? "b-green" : (d.regime.label.includes("bearish") || d.regime.label.includes("High") ? "b-red" : "b-amber");
+
+    let html = "";
+    if (d.meta.is_replay) {
+      html += `<div class="replay-banner">REPLAY MODE — Historical Simulation as of ${esc(d.meta.run_ts)}</div>`;
+    }
+
+    // HEADER
+    const n50 = d.summary.nifty;
+    const bn = d.summary.banknifty;
+    const sx = d.summary.sensex;
+    const vx = d.summary.vix;
+    const idxVal = (obj) => obj ? (obj.live_val !== null ? obj.live_val : obj.prev_close) : null;
+
+    html += `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h1>${esc(d.meta.verdict_headline)}</h1>
+            <div class="muted">As of: <strong>${esc(d.meta.run_ts)}</strong> | Mode: <strong>${esc(d.meta.mode.toUpperCase())}</strong></div>
+          </div>
+          <div>
+            <span class="badge ${regCls}">Regime: ${esc(d.regime.label)} (${d.regime.points >= 0 ? "+" : ""}${d.regime.points})</span>
+            <span class="badge b-blue">Global: ${esc(d.regime.global_view)}</span>
+          </div>
+        </div>
+        <p class="muted" style="margin:8px 0 0 0;">${esc(d.meta.session_note)}</p>
+
+        <div class="grid-metrics">
+          <div class="metric-box"><div class="metric-label">NIFTY 50</div><div class="metric-val">${fmtNum(idxVal(n50))} ${n50 ? fmtPct(n50.day_pct) : ""}</div></div>
+          <div class="metric-box"><div class="metric-label">BANK NIFTY</div><div class="metric-val">${fmtNum(idxVal(bn))} ${bn ? fmtPct(bn.day_pct) : ""}</div></div>
+          <div class="metric-box"><div class="metric-label">SENSEX</div><div class="metric-val">${fmtNum(idxVal(sx))} ${sx ? fmtPct(sx.day_pct) : ""}</div></div>
+          <div class="metric-box"><div class="metric-label">India VIX</div><div class="metric-val">${fmtNum(idxVal(vx))} ${vx ? fmtPct(vx.day_pct) : ""}</div></div>
+          <div class="metric-box"><div class="metric-label">NIFTY 200 Breadth</div><div class="metric-val"><span class="pos">${esc(d.summary.advancers)} Adv</span> / <span class="neg">${esc(d.summary.decliners)} Dec</span></div></div>
+        </div>
+        ${renderNiftySvg(d.summary.nifty_closes_30)}
+      </div>
+    `;
+
+    // CAPITAL INPUT
+    html += `
+      <div class="card">
+        <h2>Position Sizing Capital (1% Max Risk Rule)</h2>
+        <div class="cap-bar">
+          <label for="capInput"><strong>Capital (Rs):</strong></label>
+          <input id="capInput" type="number" min="1000" step="1000" value="${userCapital}" />
+          <button type="button" data-cap="10000">Rs 10k</button>
+          <button type="button" data-cap="25000">Rs 25k</button>
+          <button type="button" data-cap="50000">Rs 50k</button>
+        </div>
+        <div class="muted" style="margin-top:6px;">All quantities, capital deployed, max stop loss (including brokerage, STT, exchange, SEBI, stamp duty, GST, DP &amp; 0.05%/leg slippage), and net R:R recalculate live below.</div>
+      </div>
+    `;
+
+    // SECTION A: MARKET OVERVIEW
+    html += `
+      <div class="card">
+        <h2>Section A — Market Overview &amp; Regime Drivers</h2>
+        <ul>
+          ${d.regime.reasons.map(r => `<li>${esc(r)}</li>`).join("")}
+        </ul>
+        <h3>Indian Indices</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Index</th><th class="num">Prev Open</th><th class="num">Prev High</th><th class="num">Prev Low</th><th class="num">Prev Close</th><th class="num">Live / Latest</th><th class="num">Day %</th><th class="num">Gap %</th><th class="num">5D %</th><th class="num">10D %</th><th class="num">20D %</th></tr>
+            </thead>
+            <tbody>
+              ${d.indices_table.map(r => `
+                <tr>
+                  <td><strong>${esc(r.name)}</strong></td>
+                  <td class="num">${fmtNum(r.prev_open)}</td>
+                  <td class="num">${fmtNum(r.prev_high)}</td>
+                  <td class="num">${fmtNum(r.prev_low)}</td>
+                  <td class="num">${fmtNum(r.prev_close)}</td>
+                  <td class="num">${r.live_val !== null ? fmtNum(r.live_val) : fmtNum(r.prev_close)}</td>
+                  <td class="num">${fmtPct(r.day_pct)}</td>
+                  <td class="num">${r.gap_pct !== null ? fmtPct(r.gap_pct) : "unavailable"}</td>
+                  <td class="num">${fmtPct(r.ret_5d)}</td>
+                  <td class="num">${fmtPct(r.ret_10d)}</td>
+                  <td class="num">${fmtPct(r.ret_20d)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:16px;">Global Markets &amp; Macro</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Instrument</th><th class="num">Last Close</th><th class="num">Day %</th><th>Session Date</th></tr></thead>
+            <tbody>
+              ${d.global_table.map(g => `
+                <tr>
+                  <td>${esc(g.name)} (${esc(g.symbol)})</td>
+                  <td class="num">${fmtNum(g.close)}</td>
+                  <td class="num">${fmtPct(g.day_pct)}</td>
+                  <td>${esc(g.date)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px;">
+          <div>
+            <h3>Sector Leaders</h3>
+            <ul>${d.sectors.leaders.map(s => `<li>${esc(s.industry)} (${s.count}): ${fmtPct(s.avg_chg)}</li>`).join("") || "<li>unavailable</li>"}</ul>
+          </div>
+          <div>
+            <h3>Sector Laggards</h3>
+            <ul>${d.sectors.laggards.map(s => `<li>${esc(s.industry)} (${s.count}): ${fmtPct(s.avg_chg)}</li>`).join("") || "<li>unavailable</li>"}</ul>
+          </div>
+        </div>
+
+        <h3 style="margin-top:12px;">FII / DII Cash Activity</h3>
+        ${d.fii_dii.rows.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Category</th><th>Date</th><th class="num">Buy (Rs Cr)</th><th class="num">Sell (Rs Cr)</th><th class="num">Net (Rs Cr)</th></tr></thead>
+              <tbody>
+                ${d.fii_dii.rows.map(f => `<tr><td>${esc(f.category)}</td><td>${esc(f.date)}</td><td class="num">${esc(f.buyValue)}</td><td class="num">${esc(f.sellValue)}</td><td class="num">${esc(f.netValue)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>` : `<p class="muted">FII/DII data: ${esc(d.fii_dii.source)}</p>`}
+
+        <h3 style="margin-top:12px;">NSE F&amp;O Ban List</h3>
+        <p>${d.fo_ban.symbols.length ? d.fo_ban.symbols.map(s => `<span class="badge b-red" style="margin-right:4px;">${esc(s)}</span>`).join("") : `<span class="muted">${esc(d.fo_ban.source)}</span>`}</p>
+      </div>
+    `;
+
+    // SECTION B & C: TOP OPPORTUNITIES
+    html += `<div class="card"><h2>Section B &amp; C — Qualifying Trade Plans &amp; Invalidation Rules</h2>`;
+    if (!d.qualified.length) {
+      html += `
+        <div style="padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+          <strong>NO TRADE</strong> — Zero stocks satisfied all technical, liquidity, obstruction, and 2:1 net R:R rules.
+        </div>`;
+    } else {
+      d.qualified.forEach((q, idx) => {
+        const t = q.trade;
+        const sideCls = q.side === "BUY" ? "b-green" : "b-red";
+        const uEcon = calcEconomics(t.mode, t.side, t.entry, t.stop, t.t1, userCapital);
+        const e10 = calcEconomics(t.mode, t.side, t.entry, t.stop, t.t1, 10000);
+        const e25 = calcEconomics(t.mode, t.side, t.entry, t.stop, t.t1, 25000);
+        const e50 = calcEconomics(t.mode, t.side, t.entry, t.stop, t.t1, 50000);
+
+        const bd = q.breakdown;
+        const segs = [
+          { k: "Mkt", v: bd.market, max: 15, c: "#0284c7" },
+          { k: "Sec", v: bd.sector, max: 10, c: "#0d9488" },
+          { k: "Trd", v: bd.trend, max: 15, c: "#16a34a" },
+          { k: "Vol", v: bd.volume, max: 15, c: "#65a30d" },
+          { k: "Mom", v: bd.momentum, max: 10, c: "#ca8a04" },
+          { k: "PA", v: bd.price_action, max: 15, c: "#ea580c" },
+          { k: "RS", v: bd.rel_strength, max: 10, c: "#9333ea" },
+          { k: "Liq", v: bd.liquidity, max: 10, c: "#475569" }
+        ];
+
+        html += `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="margin:0;">#${idx + 1} ${esc(q.name)} (${esc(q.symbol)})</h3>
+                <div class="muted">${esc(q.industry)} | Price: Rs ${fmtNum(q.price)} (${esc(q.price_ts)})</div>
+              </div>
+              <div>
+                <span class="badge ${sideCls}">${esc(q.side)} (${esc(t.mode.toUpperCase())})</span>
+                <span class="badge b-blue">${esc(t.grade)} — ${esc(q.score)}/100</span>
+              </div>
+            </div>
+
+            ${t.caution ? `<p class="badge b-amber" style="margin-top:8px;">${esc(t.caution)}</p>` : ""}
+            <p style="margin:8px 0;font-size:0.86rem;"><strong>Plan Notice:</strong> This is a conditional trade plan, not an active position, until the trigger price executes.</p>
+
+            <div class="grid-metrics">
+              <div class="metric-box"><div class="metric-label">Entry Trigger</div><div class="metric-val">Rs ${fmtNum(t.entry)}</div></div>
+              <div class="metric-box"><div class="metric-label">Hard Stop-Loss</div><div class="metric-val neg">Rs ${fmtNum(t.stop)} (${fmtNum(t.risk_pct)}%)</div></div>
+              <div class="metric-box"><div class="metric-label">Target 1 (50% Book)</div><div class="metric-val pos">Rs ${fmtNum(t.t1)}</div></div>
+              <div class="metric-box"><div class="metric-label">Target 2 (Trail)</div><div class="metric-val pos">${t.t2 !== null ? "Rs " + fmtNum(t.t2) : "Omitted"}</div></div>
+            </div>
+
+            <p style="margin:10px 0;"><strong>Trigger Rule:</strong> ${esc(t.trigger_words)}</p>
+
+            <div class="metric-label">Score Breakdown (${esc(q.score)}/100): ${segs.map(s => `${s.k} ${s.v}/${s.max}`).join(" | ")}</div>
+            <div class="score-bar">
+              ${segs.map(s => `<div class="sb-seg" style="width:${s.v}%;background:${s.c};" title="${s.k}: ${s.v}/${s.max}"></div>`).join("")}
+            </div>
+
+            <h4>Position Sizing &amp; Net Cost Table (Estimates — verify in broker app)</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Capital Tier</th><th class="num">Qty</th><th class="num">Capital Used</th><th class="num">Max Stop Loss (Net)</th><th class="num">Profit at T1 (Net)</th><th class="num">Net R:R</th><th class="num">Gross R:R</th></tr></thead>
+                <tbody>
+                  ${[
+                    { label: `Your Capital (Rs ${fmtNum(userCapital, 0)})`, e: uEcon, hl: true },
+                    { label: "Tier Rs 10,000", e: e10, hl: false },
+                    { label: "Tier Rs 25,000", e: e25, hl: false },
+                    { label: "Tier Rs 50,000", e: e50, hl: false }
+                  ].map(row => `
+                    <tr style="${row.hl ? "font-weight:700;background:var(--accent-soft);" : ""}">
+                      <td>${esc(row.label)}</td>
+                      ${row.e.feasible ? `
+                        <td class="num">${row.e.qty}</td>
+                        <td class="num">Rs ${fmtNum(row.e.capital_used)}</td>
+                        <td class="num neg">Rs ${fmtNum(row.e.max_loss)}</td>
+                        <td class="num pos">Rs ${fmtNum(row.e.profit_t1)}</td>
+                        <td class="num">${fmtNum(row.e.net_rr)}:1</td>
+                        <td class="num">${fmtNum(row.e.gross_rr)}:1</td>
+                      ` : `<td colspan="6" class="muted">Not feasible at this capital (1 share exceeds 1% risk or capital)</td>`}
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin-top:12px;">Quantitative Evidence</h4>
+            <ul>${q.evidence.map(ev => `<li>${esc(ev)}</li>`).join("")}</ul>
+
+            <h4>Section C — Invalidation &amp; Execution Discipline</h4>
+            <ul>
+              <li><strong>Price Invalidation:</strong> ${esc(t.invalidation.price)}</li>
+              <li><strong>Volume Invalidation:</strong> ${esc(t.invalidation.volume)}</li>
+              <li><strong>Market Invalidation:</strong> ${esc(t.invalidation.market)}</li>
+              <li><strong>Missed-Entry Rule:</strong> ${esc(t.invalidation.missed_entry)}</li>
+              <li><strong>Exit Plan:</strong> ${esc(t.invalidation.exit_plan)}</li>
+            </ul>
+          </div>`;
+      });
+    }
+    html += `</div>`;
+
+    // SECTION D: NO-TRADE CONDITIONS & FIXED RISK RULES
+    html += `
+      <div class="card">
+        <h2>Section D — Non-Negotiable Risk Rules &amp; No-Trade Conditions</h2>
+        <div class="rules-grid">
+          <div class="rule-pill"><strong>1% Risk Cap:</strong> Max loss per trade strictly &le; 1% of capital including taxes &amp; slippage.</div>
+          <div class="rule-pill"><strong>Daily Stop:</strong> Stop trading for the day after a 2% daily drawdown.</div>
+          <div class="rule-pill"><strong>Weekly Stop:</strong> Stop trading for the week after a 5% weekly drawdown.</div>
+          <div class="rule-pill"><strong>Position Limits:</strong> At most 2 open positions and 3 trades per day.</div>
+          <div class="rule-pill"><strong>No Averaging Down:</strong> Never add to a losing position; no martingale; no revenge trading.</div>
+          <div class="rule-pill"><strong>Hard Stops &amp; Square-Off:</strong> Never widen or remove a stop. Square off intraday trades by 15:15 IST.</div>
+        </div>
+        <p class="muted" style="margin-top:10px;">
+          <strong>Automatic No-Trade Conditions:</strong> India VIX &gt; 22 or up &gt; 12% on the day; score &lt; 75; 20-day avg traded value &lt; Rs 25 cr; stop risk outside 0.25%–1.50% (intraday) or &gt; 6% (swing); net R:R &lt; 2:1 within realistic ATR target; or any major daily/weekly/20D/52W/Bollinger resistance/support blocking T1.
+        </p>
+      </div>
+    `;
+
+    // SECTION E: FINAL PRIORITY RANKING TABLE
+    if (d.qualified.length) {
+      html += `
+        <div class="card">
+          <h2>Section E — Final Priority Ranking</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rank</th><th>Symbol</th><th>Side</th><th class="num">Quality Score</th><th class="num">Net R:R (Your Cap)</th><th class="num">20D Avg Val (Cr)</th><th>Market Alignment</th><th>Feasible at Your Cap</th></tr></thead>
+              <tbody>
+                ${d.qualified.map((q, i) => {
+                  const ue = calcEconomics(q.trade.mode, q.trade.side, q.trade.entry, q.trade.stop, q.trade.t1, userCapital);
+                  return `
+                    <tr>
+                      <td>#${i + 1}</td>
+                      <td><strong>${esc(q.symbol)}</strong></td>
+                      <td>${esc(q.side)}</td>
+                      <td class="num">${q.score}/100</td>
+                      <td class="num">${fmtNum(ue.net_rr)}:1</td>
+                      <td class="num">Rs ${fmtNum(q.avg_val_cr, 1)}</td>
+                      <td>${esc(d.regime.label)} (${q.breakdown.market}/15)</td>
+                      <td>${ue.feasible ? `YES (${ue.qty} qty)` : "NO"}</td>
+                    </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // TOP 40 TABLE + EXPANDABLE REJECTED/MISSED
+    html += `
+      <div class="card">
+        <h2>Top 40 Highest-Scoring NIFTY 200 Stocks</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Symbol</th><th>Score</th><th>Side</th><th class="num">Price</th><th class="num">Day %</th><th class="num">Rel Vol</th><th class="num">RSI</th><th class="num">ADX</th><th class="num">Deliv %</th><th class="num">20D vs NIFTY</th><th>Flags / Status</th></tr></thead>
+            <tbody>
+              ${d.top_40.map(s => `
+                <tr>
+                  <td><strong>${esc(s.symbol)}</strong></td>
+                  <td><strong>${esc(s.score)}</strong></td>
+                  <td>${esc(s.side)}</td>
+                  <td class="num">${fmtNum(s.price)}</td>
+                  <td class="num">${fmtPct(s.day_pct)}</td>
+                  <td class="num">${s.rel_vol !== null ? fmtNum(s.rel_vol) + "x" : "swing"}</td>
+                  <td class="num">${fmtNum(s.rsi, 1)}</td>
+                  <td class="num">${fmtNum(s.adx, 1)}</td>
+                  <td class="num">${s.delivery_pct !== null ? fmtNum(s.delivery_pct, 1) + "%" : "unavailable"}</td>
+                  <td class="num">${fmtPct(s.vs_nifty_20d)}</td>
+                  <td>${esc(s.status)}${s.flags.length ? " | " + esc(s.flags.join(", ")) : ""}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <details style="margin-top:14px;">
+          <summary>View Missed Entries &amp; Rejected High-Score Candidates (${d.missed_or_rejected.length})</summary>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead><tr><th>Symbol</th><th>Side</th><th class="num">Score</th><th class="num">Price</th><th>Status</th><th>Exact Rejection / Missed Reason</th></tr></thead>
+              <tbody>
+                ${d.missed_or_rejected.map(m => `
+                  <tr>
+                    <td><strong>${esc(m.symbol)}</strong></td>
+                    <td>${esc(m.side)}</td>
+                    <td class="num">${esc(m.score)}</td>
+                    <td class="num">${fmtNum(m.price)}</td>
+                    <td>${esc(m.status)}</td>
+                    <td style="white-space:normal;">${esc(m.reason)}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    `;
+
+    // METHOD, SOURCES & SYSTEM STATUS
+    const ss = d.system_status;
+    html += `
+      <div class="card">
+        <h2>Method, Data Sources &amp; System Status</h2>
+        <ul>
+          <li><strong>Market Data:</strong> ${esc(d.sources.yahoo)}</li>
+          <li><strong>NIFTY 200 Universe:</strong> ${esc(d.sources.nifty200)}</li>
+          <li><strong>Delivery Data:</strong> ${esc(d.sources.delivery)}</li>
+          <li><strong>FII / DII Flows:</strong> ${esc(d.sources.fii_dii)}</li>
+          <li><strong>F&amp;O Ban List:</strong> ${esc(d.sources.fo_ban)}</li>
+        </ul>
+        <p class="muted"><strong>Cost Model Estimates (per order):</strong> Brokerage min(Rs 20, 0.03%); STT 0.025% sell-side intraday / 0.1% both sides delivery; NSE exchange 0.00297%; SEBI Rs 10/crore; Stamp duty 0.003% buy intraday / 0.015% delivery; GST 18% on (brokerage + exchange + SEBI); DP Rs 15.93 on delivery sell; Slippage 0.05% per leg.</p>
+        <p class="muted"><strong>Unavailable in this run:</strong> ${esc(d.sources.unavailable.join("; "))}</p>
+
+        <div class="sys-status">SYSTEM STATUS:
+- Market data verified: ${esc(ss.market_data_verified)}
+- Market regime identified: ${esc(ss.market_regime_identified)}
+- Eligible stocks screened: ${esc(ss.eligible_stocks_screened)}
+- Risk calculations verified: ${esc(ss.risk_calculations_verified)}
+- Minimum 2:1 net R:R achieved: ${esc(ss.min_2_to_1_net_rr_achieved)}
+- Qualifying opportunities: ${esc(ss.qualifying_opportunities)}
+- Final decision: ${esc(ss.final_decision)}</div>
+
+        <p class="muted" style="margin-top:12px;">
+          Research and trade planning only. Mechanical output of a fixed rule set on free, delayed data. Not investment advice; not from a SEBI-registered adviser. No orders are placed. Check live prices, ASM/GSM status and news in your broker app before acting. Trading can lose money.
+        </p>
+      </div>
+    `;
+
+    app.innerHTML = html;
+
+    const inp = document.getElementById("capInput");
+    if (inp) {
+      inp.addEventListener("change", () => {
+        const val = Number(inp.value);
+        if (val >= 1000) {
+          userCapital = val;
+          localStorage.setItem("nse_screener_cap", String(userCapital));
+          render();
+        }
+      });
+    }
+    document.querySelectorAll("button[data-cap]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        userCapital = Number(btn.getAttribute("data-cap"));
+        localStorage.setItem("nse_screener_cap", String(userCapital));
+        render();
+      });
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
