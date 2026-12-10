@@ -61,5 +61,14 @@
         "t1": 401.62
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-10 11:36 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "No trade this morning",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
