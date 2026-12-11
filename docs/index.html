@@ -242,7 +242,10 @@
     }
 
     function totalStopLoss(qty) {
-      if (qty <= 0) return 0.0;
+    let qty = min(
+      Math.floor(maxRiskBudget / rawRisk),
+      Math.floor(capital / entry)
+    );
       const buyV = side === "BUY" ? effEntry * qty : effStop * qty;
       const sellV = side === "BUY" ? effStop * qty : effEntry * qty;
       const grossLoss = Math.max(0.0, buyV - sellV);
