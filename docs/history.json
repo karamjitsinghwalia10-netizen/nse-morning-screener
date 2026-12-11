@@ -88,5 +88,14 @@
         "t1": 2962.19
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-11 13:12 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
