@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NSE Morning Screener — Quantitative Equity Analysis & Risk Engine
+NSE All-Day Screener — Quantitative Equity Analysis, Risk Engine & Push Alerts
 Research and trade planning tool only. Never places orders.
 """
 
@@ -27,6 +27,7 @@ TZ_CACHE_DIR = os.path.join(CACHE_DIR, "yf_tz")
 NIFTY200_CACHE = os.path.join(CACHE_DIR, "ind_nifty200list.csv")
 HISTORY_FILE = os.path.join(DOCS_DIR, "history.json")
 OUTPUT_HTML = os.path.join(DOCS_DIR, "index.html")
+LIVE_URL = "https://karamjitsinghwalia10-netizen.github.io/nse-morning-screener/"
 
 os.makedirs(TZ_CACHE_DIR, exist_ok=True)
 os.makedirs(DOCS_DIR, exist_ok=True)
@@ -67,14 +68,9 @@ FALLBACK_NIFTY50 = [
 
 
 # ---------------------------------------------------------------------------
-# 1. COST & POSITION SIZING ENGINE (Must mirror JS in docs/index.html 1:1)
+# 1. COST & POSITION SIZING ENGINE (Mirrors JS in docs/index.html 1:1)
 # ---------------------------------------------------------------------------
 def calculate_trade_economics(mode: str, side: str, entry: float, stop: float, target: float, capital: float) -> dict:
-    """
-    Exact brokerage, statutory taxes, slippage, and position sizing.
-    mode: 'intraday' or 'swing'
-    side: 'BUY' or 'SELL'
-    """
     is_intraday = (mode == "intraday")
     slip_rate = 0.0005  # 0.05% per leg
 
@@ -164,12 +160,6 @@ def calculate_trade_economics(mode: str, side: str, entry: float, stop: float, t
 
 
 def find_target_1(mode: str, side: str, entry: float, stop: float, atr: float) -> tuple[float | None, float | None, str]:
-    """
-    Find smallest price giving >= 2:1 net R:R at smallest capital tier buying >= 1 share.
-    Step up by 0.05% of entry price.
-    Reject if T1 > 0.9*ATR (intraday) or 3*ATR (swing) from entry.
-    Returns (t1, t2_raw, reject_reason).
-    """
     risk_ps = abs(entry - stop)
     if risk_ps <= 0:
         return None, None, "Zero stop distance"
@@ -180,7 +170,7 @@ def find_target_1(mode: str, side: str, entry: float, stop: float, atr: float) -
     ref_capital = tiers[0] if tiers else min_cap_for_1_share
 
     max_dist = (0.9 * atr) if mode == "intraday" else (3.0 * atr)
-    step = entry * 0.0005  # 0.05% of price
+    step = entry * 0.0005
     direction = 1.0 if side == "BUY" else -1.0
 
     dist = 2.0 * risk_ps
@@ -203,7 +193,7 @@ def find_target_1(mode: str, side: str, entry: float, stop: float, atr: float) -
 
 
 # ---------------------------------------------------------------------------
-# 2. NSE & NIFTYINDICES DATA FETCHERS (Graceful Fallback on Cloud Blocks)
+# 2. NSE & NIFTYINDICES DATA FETCHERS
 # ---------------------------------------------------------------------------
 def fetch_nifty200_constituents() -> tuple[pd.DataFrame, str]:
     url = "https://www.niftyindices.com/IndexConstituent/ind_nifty200list.csv"
@@ -257,7 +247,6 @@ def fetch_fo_ban_list() -> tuple[list[str], str]:
 
 
 def fetch_delivery_data(ref_date: dt.date) -> tuple[dict[str, float], str]:
-    """Fetch last 5 sessions' bhavcopy delivery % and return latest available per symbol."""
     delivery_map: dict[str, float] = {}
     fetched_dates = []
     cur = ref_date
@@ -319,7 +308,7 @@ def fetch_fii_dii() -> tuple[list[dict], str]:
 
 
 # ---------------------------------------------------------------------------
-# 3. YAHOO FINANCE BATCH + SINGLE RETRY DOWNLOADER (PACED)
+# 3. YAHOO FINANCE BATCH + SINGLE RETRY DOWNLOADER (PACED FOR CLOUD IPs)
 # ---------------------------------------------------------------------------
 def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size: int = 35) -> dict[str, pd.DataFrame]:
     results: dict[str, pd.DataFrame] = {}
@@ -328,7 +317,7 @@ def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size
     for i in range(0, len(tickers), batch_size):
         chunk = tickers[i : i + batch_size]
         if i > 0:
-            time.sleep(0.5)
+            time.sleep(0.8)
         try:
             raw = yf.download(
                 tickers=chunk,
@@ -354,10 +343,9 @@ def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size
                 else:
                     failed.append(t)
             else:
-                lvl0 = raw.columns.get_level_values(0) if isinstance(raw.columns, pd.MultiIndex) else []
                 for t in chunk:
                     try:
-                        if t in lvl0:
+                        if t in raw.columns.get_level_values(0):
                             df = raw[t].dropna(how="all")
                             if not df.empty:
                                 results[t] = df
@@ -367,15 +355,13 @@ def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size
                             failed.append(t)
                     except Exception:
                         failed.append(t)
-        except Exception as exc:
-            print(f"Batch {i} ({period}/{interval}) error: {exc}")
+        except Exception:
             failed.extend(chunk)
 
-    # Retry failed tickers one by one (cap retries to avoid long runs if blocked)
-    for t in failed[:30]:
+    for t in failed:
         if t in results:
             continue
-        time.sleep(0.25)
+        time.sleep(0.35)
         try:
             df = yf.download(
                 tickers=t,
@@ -394,7 +380,6 @@ def download_yf_batch(tickers: list[str], period: str, interval: str, batch_size
         except Exception:
             pass
 
-    print(f"Downloaded {len(results)}/{len(tickers)} tickers for {period} {interval}")
     return results
 
 
@@ -410,7 +395,7 @@ def normalize_ts_index(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
-# 4. TECHNICAL INDICATORS (Exact formulas per specification)
+# 4. TECHNICAL INDICATORS
 # ---------------------------------------------------------------------------
 def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_live_session: bool) -> dict | None:
     if df_raw is None or df_raw.empty:
@@ -422,7 +407,6 @@ def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_liv
     else:
         df["dt_date"] = idx.tz_convert(IST).date
 
-    # Exclude today's partial daily candle when a session is in progress (or replay date)
     df = df[df["dt_date"] < session_date].copy()
     df = df.dropna(subset=["Open", "High", "Low", "Close"])
     if len(df) < 60:
@@ -434,30 +418,25 @@ def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_liv
     open_ = df["Open"].astype(float)
     vol = df["Volume"].fillna(0).astype(float) if "Volume" in df.columns else pd.Series(0.0, index=df.index)
 
-    # EMAs & SMA
     ema9 = close.ewm(span=9, adjust=False).mean()
     ema20 = close.ewm(span=20, adjust=False).mean()
     ema50 = close.ewm(span=50, adjust=False).mean()
     sma200 = close.rolling(200, min_periods=200).mean()
 
-    # RSI 14 (Wilder smoothing alpha=1/14)
     delta = close.diff()
     gain = delta.clip(lower=0.0)
     loss = (-delta).clip(lower=0.0)
     avg_gain = gain.ewm(alpha=1.0 / 14.0, adjust=False).mean()
     avg_loss = loss.ewm(alpha=1.0 / 14.0, adjust=False).mean()
     rs = avg_gain / avg_loss.replace(0, np.nan)
-    rsi14 = 100.0 - (100.0 / (1.0 + rs))
-    rsi14 = rsi14.fillna(50.0)
+    rsi14 = (100.0 - (100.0 / (1.0 + rs))).fillna(50.0)
 
-    # MACD 12/26/9
     ema12 = close.ewm(span=12, adjust=False).mean()
     ema26 = close.ewm(span=26, adjust=False).mean()
     macd_line = ema12 - ema26
     macd_signal = macd_line.ewm(span=9, adjust=False).mean()
     macd_hist = macd_line - macd_signal
 
-    # True Range & ATR 14 (Wilder)
     prev_close = close.shift(1)
     tr = pd.concat(
         [(high - low), (high - prev_close).abs(), (low - prev_close).abs()],
@@ -465,7 +444,6 @@ def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_liv
     ).max(axis=1)
     atr14 = tr.ewm(alpha=1.0 / 14.0, adjust=False).mean()
 
-    # ADX 14 with +DI / -DI (Wilder)
     up_move = high.diff()
     down_move = -low.diff()
     plus_dm = pd.Series(np.where((up_move > down_move) & (up_move > 0), up_move, 0.0), index=df.index)
@@ -476,46 +454,37 @@ def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_liv
     dx = 100.0 * ((plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan))
     adx14 = dx.ewm(alpha=1.0 / 14.0, adjust=False).mean().fillna(0.0)
 
-    # ROC 10
     roc10 = ((close / close.shift(10)) - 1.0) * 100.0
 
-    # OBV
     direction = np.sign(close.diff()).fillna(0.0)
     obv = (direction * vol).cumsum()
     obv_rising = bool(obv.iloc[-1] > obv.iloc[-21]) if len(obv) >= 21 else False
 
-    # Chaikin Money Flow 20
     hl_span = (high - low).replace(0, np.nan)
     mfm = (((close - low) - (high - close)) / hl_span).fillna(0.0)
     mfv = mfm * vol
     cmf20 = (mfv.rolling(20).sum() / vol.rolling(20).sum().replace(0, np.nan)).fillna(0.0)
 
-    # Accumulation/Distribution trend (20-day slope check)
     ad_line = mfv.cumsum()
     ad_rising = bool(ad_line.iloc[-1] > ad_line.iloc[-21]) if len(ad_line) >= 21 else False
 
-    # Bollinger Bands 20/2
     bb_mid = close.rolling(20).mean()
     bb_std = close.rolling(20).std(ddof=0)
     bb_upper = bb_mid + 2.0 * bb_std
     bb_lower = bb_mid - 2.0 * bb_std
 
-    # 20-day historical volatility (annualised)
     log_ret = np.log(close / close.shift(1))
     hv20 = float(log_ret.rolling(20).std().iloc[-1] * math.sqrt(252.0) * 100.0)
 
-    # Volume & Traded Value (Rs crore)
     avg_vol_20 = float(vol.rolling(20).mean().iloc[-1])
     traded_val_cr = (close * vol) / 1e7
     avg_val_cr_20 = float(traded_val_cr.rolling(20).mean().iloc[-1])
 
-    # Returns
     ret_5d = float(((close.iloc[-1] / close.iloc[-6]) - 1.0) * 100.0) if len(close) >= 6 else 0.0
     ret_10d = float(((close.iloc[-1] / close.iloc[-11]) - 1.0) * 100.0) if len(close) >= 11 else 0.0
     ret_20d = float(((close.iloc[-1] / close.iloc[-21]) - 1.0) * 100.0) if len(close) >= 21 else 0.0
     last_day_pct = float(((close.iloc[-1] / close.iloc[-2]) - 1.0) * 100.0) if len(close) >= 2 else 0.0
 
-    # Key Levels
     prev_high = float(high.iloc[-1])
     prev_low = float(low.iloc[-1])
     prev_close_val = float(close.iloc[-1])
@@ -534,7 +503,6 @@ def compute_daily_indicators(df_raw: pd.DataFrame, session_date: dt.date, is_liv
     day_span = prev_high - prev_low
     close_pos = float((prev_close_val - prev_low) / day_span) if day_span > 0 else 0.5
 
-    # Higher-highs & higher-lows check (last 3 completed sessions)
     hh_hl = bool(
         high.iloc[-1] > high.iloc[-2] > high.iloc[-3]
         and low.iloc[-1] > low.iloc[-2] > low.iloc[-3]
@@ -695,7 +663,7 @@ def compute_intraday_metrics(
 
 
 # ---------------------------------------------------------------------------
-# 5. SCORING & RULE ENGINE (Sections 6, 7, 8)
+# 5. SCORING & ALL-DAY RULE ENGINE
 # ---------------------------------------------------------------------------
 def evaluate_stock(
     symbol: str,
@@ -711,14 +679,12 @@ def evaluate_stock(
     delivery_pct: float | None,
     in_fo_ban: bool,
 ) -> dict:
-    """Evaluate both BUY and SELL out of 100 points, pick higher score, apply strict Section 8 gates."""
     price = intra["curr_price"] if (mode == "intraday" and intra) else daily["prev_close"]
     day_pct = intra["day_change_pct"] if (mode == "intraday" and intra) else daily["last_day_pct"]
-    rel_vol = intra["rel_vol"] if (mode == "intraday" and intra) else (daily["avg_vol_20"] / max(daily["avg_vol_20"], 1.0))
+    rel_vol = intra["rel_vol"] if (mode == "intraday" and intra) else 1.0
 
     def score_side(side: str) -> tuple[int, dict, list[str]]:
         evidence = []
-        # 1. Market alignment (15)
         buy_map = {
             "Strong bullish": 15,
             "Mildly bullish": 12,
@@ -739,13 +705,11 @@ def evaluate_stock(
         if s_market >= 12:
             evidence.append(f"Market regime ({regime_label}) strongly aligns with {side}")
 
-        # 2. Sector strength (10)
         pct_val = sector_pct_rank if side == "BUY" else (1.0 - sector_pct_rank)
         s_sector = int(round(10.0 * pct_val))
         if s_sector >= 7:
             evidence.append(f"Industry '{industry}' ranks in top tier ({s_sector}/10)")
 
-        # 3. Trend (15)
         s_trend = 0
         if side == "BUY":
             if daily["ema9"] > daily["ema20"] > daily["ema50"]:
@@ -778,7 +742,6 @@ def evaluate_stock(
                 s_trend += 3
                 evidence.append(f"Price below {'VWAP' if mode == 'intraday' else 'EMA 9'} ({ref_line:.2f})")
 
-        # 4. Volume (15, cap 15)
         s_vol = 0
         if mode == "intraday" and intra:
             rv = intra["rel_vol"]
@@ -804,7 +767,6 @@ def evaluate_stock(
             evidence.append(f"Strong delivery backing ({delivery_pct:.1f}%)")
         s_vol = min(15, s_vol)
 
-        # 5. Momentum (10)
         s_mom = 0
         rsi = daily["rsi14"]
         if side == "BUY":
@@ -830,15 +792,20 @@ def evaluate_stock(
             elif daily["macd_hist"] < 0:
                 s_mom += 3
 
-        # 6. Price action (15)
         s_pa = 0
         if mode == "intraday" and intra:
-            or_lvl = intra["or_high"] if side == "BUY" else intra["or_low"]
-            dist_pct = abs(price - or_lvl) / or_lvl if or_lvl > 0 else 1.0
-            if (side == "BUY" and price >= or_lvl * 0.998) or (side == "SELL" and price <= or_lvl * 1.002):
-                if dist_pct <= 0.005 or (side == "BUY" and price >= or_lvl) or (side == "SELL" and price <= or_lvl):
+            is_morning_orb = (intra["bars_count"] <= 15)
+            ref_lvl = (
+                (intra["or_high"] if side == "BUY" else intra["or_low"])
+                if is_morning_orb
+                else (intra["day_high"] if side == "BUY" else intra["day_low"])
+            )
+            lvl_label = "15m opening range" if is_morning_orb else "intraday"
+            dist_pct = abs(price - ref_lvl) / ref_lvl if ref_lvl > 0 else 1.0
+            if (side == "BUY" and price >= ref_lvl * 0.998) or (side == "SELL" and price <= ref_lvl * 1.002):
+                if dist_pct <= 0.005 or (side == "BUY" and price >= ref_lvl) or (side == "SELL" and price <= ref_lvl):
                     s_pa += 6
-                    evidence.append(f"At/through 15m opening range {'high' if side == 'BUY' else 'low'} ({or_lvl:.2f})")
+                    evidence.append(f"At/through {lvl_label} {'high' if side == 'BUY' else 'low'} ({ref_lvl:.2f})")
             if (side == "BUY" and price > daily["prev_high"]) or (side == "SELL" and price < daily["prev_low"]):
                 s_pa += 4
                 evidence.append(f"Beyond prior day {'high' if side == 'BUY' else 'low'}")
@@ -857,7 +824,6 @@ def evaluate_stock(
                 if daily["close_pos"] >= 0.7:
                     s_pa += 2
 
-        # 7. Relative strength (10)
         s_rs = 0
         rs_20 = (daily["ret_20d"] - nifty_ret_20d) if side == "BUY" else (nifty_ret_20d - daily["ret_20d"])
         if rs_20 > 3.0:
@@ -872,7 +838,6 @@ def evaluate_stock(
         if rs_today > 0.3:
             s_rs += 4
 
-        # 8. Liquidity (10)
         val_cr = daily["avg_val_cr_20"]
         if val_cr >= 500:
             s_liq = 10
@@ -941,7 +906,6 @@ def evaluate_stock(
         "trade": None,
     }
 
-    # --- SECTION 8 STRICT TRADE RULES ---
     if regime_label == "High-volatility / uncertain":
         base_record["reject_reason"] = "Market regime is High-volatility / uncertain (no trades allowed)"
         return base_record
@@ -964,8 +928,22 @@ def evaluate_stock(
             base_record["reject_reason"] = "Intraday 15-min opening range data incomplete/unavailable"
             return base_record
 
+        is_morning_orb = (intra["bars_count"] <= 15)  # 09:30 - 10:30 IST
+
         if side == "BUY":
-            entry = round(intra["or_high"] * 1.0005, 2)
+            if is_morning_orb:
+                ref_level = intra["or_high"]
+                trigger_label = f"15-min Opening Range High ({ref_level:.2f})"
+                raw_stop = intra["or_low"] * 0.9995
+            else:
+                if price <= intra["vwap"]:
+                    base_record["reject_reason"] = f"All-day BUY requires price ({price:.2f}) above VWAP ({intra['vwap']:.2f})"
+                    return base_record
+                ref_level = intra["day_high"]
+                trigger_label = f"Intraday High breakout ({ref_level:.2f}) above VWAP ({intra['vwap']:.2f})"
+                raw_stop = max(intra["low_last_6"], intra["vwap"]) * 0.9995
+
+            entry = round(ref_level * 1.0005, 2)
             if price > entry * 1.003:
                 base_record["status"] = "MISSED"
                 base_record["reject_reason"] = (
@@ -976,7 +954,7 @@ def evaluate_stock(
                 base_record["reject_reason"] = f"Price {price:.2f} is more than 0.6x ATR ({0.6*atr:.2f}) away from trigger {entry:.2f}"
                 return base_record
 
-            stop = round(intra["or_low"] * 0.9995, 2)
+            stop = round(raw_stop, 2)
             risk_pct = (entry - stop) / entry
             if risk_pct > 0.015:
                 alt_stop = round(intra["low_last_6"] * 0.9995, 2)
@@ -985,14 +963,26 @@ def evaluate_stock(
                     stop = alt_stop
                     risk_pct = alt_risk_pct
                 else:
-                    base_record["reject_reason"] = f"Stop distance {risk_pct*100:.2f}% exceeds 1.5% cap (last-6-bar fallback invalid)"
+                    base_record["reject_reason"] = f"Stop distance {risk_pct*100:.2f}% exceeds 1.5% cap"
                     return base_record
             if risk_pct < 0.0025 or risk_pct > 0.015:
                 base_record["reject_reason"] = f"Stop risk {risk_pct*100:.2f}% outside allowed 0.25% - 1.50% band"
                 return base_record
-            trigger_words = f"Buy stop-limit above 15-min Opening Range High ({intra['or_high']:.2f}) at Rs {entry:.2f}"
+            trigger_words = f"Buy stop-limit above {trigger_label} at Rs {entry:.2f}"
         else:
-            entry = round(intra["or_low"] * 0.9995, 2)
+            if is_morning_orb:
+                ref_level = intra["or_low"]
+                trigger_label = f"15-min Opening Range Low ({ref_level:.2f})"
+                raw_stop = intra["or_high"] * 1.0005
+            else:
+                if price >= intra["vwap"]:
+                    base_record["reject_reason"] = f"All-day SELL requires price ({price:.2f}) below VWAP ({intra['vwap']:.2f})"
+                    return base_record
+                ref_level = intra["day_low"]
+                trigger_label = f"Intraday Low breakdown ({ref_level:.2f}) below VWAP ({intra['vwap']:.2f})"
+                raw_stop = min(intra["high_last_6"], intra["vwap"]) * 1.0005
+
+            entry = round(ref_level * 0.9995, 2)
             if price < entry * 0.997:
                 base_record["status"] = "MISSED"
                 base_record["reject_reason"] = (
@@ -1003,7 +993,7 @@ def evaluate_stock(
                 base_record["reject_reason"] = f"Price {price:.2f} is more than 0.6x ATR ({0.6*atr:.2f}) away from trigger {entry:.2f}"
                 return base_record
 
-            stop = round(intra["or_high"] * 1.0005, 2)
+            stop = round(raw_stop, 2)
             risk_pct = (stop - entry) / entry
             if risk_pct > 0.015:
                 alt_stop = round(intra["high_last_6"] * 1.0005, 2)
@@ -1012,12 +1002,12 @@ def evaluate_stock(
                     stop = alt_stop
                     risk_pct = alt_risk_pct
                 else:
-                    base_record["reject_reason"] = f"Stop distance {risk_pct*100:.2f}% exceeds 1.5% cap (last-6-bar fallback invalid)"
+                    base_record["reject_reason"] = f"Stop distance {risk_pct*100:.2f}% exceeds 1.5% cap"
                     return base_record
             if risk_pct < 0.0025 or risk_pct > 0.015:
                 base_record["reject_reason"] = f"Stop risk {risk_pct*100:.2f}% outside allowed 0.25% - 1.50% band"
                 return base_record
-            trigger_words = f"Sell stop-limit below 15-min Opening Range Low ({intra['or_low']:.2f}) at Rs {entry:.2f}"
+            trigger_words = f"Sell stop-limit below {trigger_label} at Rs {entry:.2f}"
     else:
         entry = round(daily["prev_high"] * 1.001, 2)
         raw_stop = max(daily["swing_low_5"] * 0.998, entry - 2.0 * atr)
@@ -1129,10 +1119,59 @@ def evaluate_stock(
 
 
 # ---------------------------------------------------------------------------
-# 6. MAIN ORCHESTRATOR
+# 6. PHONE PUSH NOTIFICATIONS (DEDUPLICATED PER SESSION)
+# ---------------------------------------------------------------------------
+def send_phone_alerts(qualified: list[dict], history: list[dict], session_date: dt.date, mode: str, is_replay: bool) -> None:
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic or is_replay or not qualified:
+        return
+
+    today_prefix = str(session_date)
+    already_alerted = set()
+    for entry in history:
+        if not entry.get("is_replay") and str(entry.get("run_ts", "")).startswith(today_prefix):
+            for s in entry.get("setups", []):
+                already_alerted.add((s.get("symbol"), s.get("side"), entry.get("mode")))
+
+    new_setups = [q for q in qualified if (q["symbol"], q["side"], mode) not in already_alerted]
+    if not new_setups:
+        return
+
+    lines = []
+    for q in new_setups:
+        t = q["trade"]
+        e10 = t["econ_10k"]
+        qty_txt = f" | Rs 10k Qty: {e10['qty']}" if e10.get("feasible") else " | >Rs 10k/share"
+        t2_txt = f" | T2: {t['t2']}" if t.get("t2") else ""
+        lines.append(
+            f"{q['side']} {q['symbol']} (Score {q['score']}/100)\n"
+            f"Entry: {t['entry']} | SL: {t['stop']} | T1: {t['t1']}{t2_txt}\n"
+            f"Net R:R {t['ref_net_rr']}:1{qty_txt}"
+        )
+
+    body = "\n\n".join(lines)
+    try:
+        requests.post(
+            f"https://ntfy.sh/{topic}",
+            data=body.encode("utf-8"),
+            headers={
+                "Title": f"NSE {mode.upper()}: {len(new_setups)} New Setup(s)",
+                "Priority": "high",
+                "Tags": "chart_with_upwards_trend",
+                "Click": LIVE_URL,
+            },
+            timeout=10,
+        )
+        print(f"Sent push alert for {len(new_setups)} new setup(s).")
+    except Exception as exc:
+        print(f"Notification failed: {exc}")
+
+
+# ---------------------------------------------------------------------------
+# 7. MAIN ORCHESTRATOR
 # ---------------------------------------------------------------------------
 def main():
-    parser = argparse.ArgumentParser(description="NSE Morning Screener")
+    parser = argparse.ArgumentParser(description="NSE All-Day Screener")
     parser.add_argument("--asof", type=str, default="", help='Replay IST timestamp "YYYY-MM-DD HH:MM"')
     args = parser.parse_args()
 
@@ -1148,13 +1187,11 @@ def main():
     session_date = asof_ist.date()
     run_ts_str = asof_ist.strftime("%Y-%m-%d %H:%M IST")
 
-    # 1. Fetch NSE / niftyindices metadata
     constituents_df, n200_source = fetch_nifty200_constituents()
     fo_ban_list, fo_source = fetch_fo_ban_list()
     delivery_map, deliv_source = fetch_delivery_data(session_date)
     fii_dii_rows, fii_source = fetch_fii_dii()
 
-    # 2. Download Index & Global Data
     indian_indices = {
         "^NSEI": "NIFTY 50",
         "^NSEBANK": "BANK NIFTY",
@@ -1179,7 +1216,6 @@ def main():
     idx_5m = download_yf_batch(list(indian_indices.keys()), period=intraday_period, interval="5m", batch_size=10)
     glob_daily = download_yf_batch(list(global_tickers.keys()), period="1mo", interval="1d", batch_size=10)
 
-    # 3. Determine Session Mode (^NSEI has completed 5m bars dated today)
     nifty_5m_df = idx_5m.get("^NSEI")
     nifty_daily_df = idx_daily.get("^NSEI")
     nifty_daily_ind = compute_daily_indicators(nifty_daily_df, session_date, True) if nifty_daily_df is not None else None
@@ -1192,25 +1228,23 @@ def main():
     )
 
     has_session_today = nifty_intra is not None and nifty_intra["bars_count"] >= 1
-    after_1330 = (asof_ist.hour > 13) or (asof_ist.hour == 13 and asof_ist.minute >= 30)
+    after_cutoff = (asof_ist.hour > 15) or (asof_ist.hour == 15 and asof_ist.minute >= 5)
 
     if not has_session_today:
         mode = "swing"
         session_note = "No NSE intraday session bars found for today (weekend, holiday, or pre-open). Running in SWING watchlist mode."
-    elif after_1330:
+    elif after_cutoff:
         mode = "swing"
-        session_note = "Past 13:30 IST cutoff: no new intraday setups generated. Showing session review and next-day swing watchlist."
+        session_note = "Past 15:05 IST cutoff: no new intraday setups generated. Showing session wrap-up and next-day swing watchlist."
     else:
         mode = "intraday"
-        session_note = f"Active NSE session ({nifty_intra['bars_count']} completed 5-min bars up to {nifty_intra['curr_ts']})."
+        session_note = f"Active ALL-DAY NSE session ({nifty_intra['bars_count']} completed 5-min bars up to {nifty_intra['curr_ts']})."
 
-    # 4. Download NIFTY 200 Stock Data
     symbols = constituents_df["Symbol"].tolist()
     yf_tickers = [f"{s}.NS" for s in symbols]
     stock_daily_map = download_yf_batch(yf_tickers, period="2y", interval="1d", batch_size=35)
     stock_5m_map = download_yf_batch(yf_tickers, period=intraday_period, interval="5m", batch_size=35) if has_session_today else {}
 
-    # 5. Compute Stock Indicators & Breadth
     stock_records = []
     advancers = 0
     decliners = 0
@@ -1250,7 +1284,6 @@ def main():
             "chg": chg,
         })
 
-    # Sector ranking (industries with >= 2 stocks)
     sector_stats = []
     for ind_name, vals in sector_changes.items():
         if len(vals) >= 2:
@@ -1261,7 +1294,6 @@ def main():
     for idx_s, s_obj in enumerate(sector_stats):
         sector_pct_map[s_obj["industry"]] = (idx_s / (n_sec - 1)) if n_sec > 1 else 0.5
 
-    # 6. Market Regime Calculation (Section 6)
     regime_points = 0
     regime_reasons = []
 
@@ -1311,7 +1343,6 @@ def main():
         regime_points -= 1
         regime_reasons.append(f"-1: Weak NIFTY 200 breadth ({advancers} adv vs {decliners} dec = {adv_pct:.1f}%)")
 
-    # VIX override check
     vix_daily_ind = compute_daily_indicators(idx_daily["^INDIAVIX"], session_date, has_session_today) if "^INDIAVIX" in idx_daily else None
     vix_intra = (
         compute_intraday_metrics(idx_5m["^INDIAVIX"], session_date, asof_ist, vix_daily_ind["prev_close"], is_index=True)
@@ -1335,7 +1366,6 @@ def main():
     else:
         regime_label = "Strong bearish"
 
-    # Global View Calculation
     def get_glob_chg(tkr: str) -> tuple[float | None, str]:
         gdf = glob_daily.get(tkr)
         if gdf is None or len(gdf) < 2:
@@ -1359,10 +1389,8 @@ def main():
         else:
             glob_view = f"Neutral ({glob_score:+.2f})"
     else:
-        glob_score = 0.0
         glob_view = "unavailable"
 
-    # 7. Score All Stocks & Select Top Setups (Max 1 per industry, Max 3 total)
     nifty_ret_20d = nifty_daily_ind["ret_20d"] if nifty_daily_ind else 0.0
     nifty_day_pct = nifty_intra["day_change_pct"] if (has_session_today and nifty_intra) else (nifty_daily_ind["last_day_pct"] if nifty_daily_ind else 0.0)
 
@@ -1437,7 +1465,6 @@ def main():
         for e in evaluated[:40]
     ]
 
-    # 8. Build Market Overview Tables
     indices_table = []
     for tkr, label in indian_indices.items():
         d_ind = compute_daily_indicators(idx_daily[tkr], session_date, has_session_today) if tkr in idx_daily else None
@@ -1488,7 +1515,7 @@ def main():
     elif n_qual > 0:
         verdict_headline = f"{n_qual} setup{'s' if n_qual > 1 else ''} pass every rule"
     else:
-        verdict_headline = "No trade this morning"
+        verdict_headline = "No trade right now"
 
     unavailable_items = [
         "GIFT NIFTY (no free public feed)",
@@ -1566,7 +1593,6 @@ def main():
         },
     }
 
-    # 9. Append-only History File
     history = []
     if os.path.exists(HISTORY_FILE):
         try:
@@ -1576,6 +1602,8 @@ def main():
                     history = []
         except Exception:
             history = []
+
+    send_phone_alerts(qualified, history, session_date, mode, is_replay)
 
     history.append({
         "run_ts": run_ts_str,
@@ -1599,7 +1627,6 @@ def main():
     with open(HISTORY_FILE, "w", encoding="utf-8") as fh:
         json.dump(history[-500:], fh, indent=2)
 
-    # 10. Inject JSON safely into docs/index.html template
     with open(OUTPUT_HTML, "r", encoding="utf-8") as fh:
         html_tpl = fh.read()
 
