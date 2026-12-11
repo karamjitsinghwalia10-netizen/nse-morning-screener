@@ -106,5 +106,23 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-11 14:46 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "1 setup pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "KOTAKBANK",
+        "side": "BUY",
+        "score": 78,
+        "entry": 520.56,
+        "stop": 518.74,
+        "t1": 527.58
+      }
+    ]
   }
 ]
