@@ -250,5 +250,39 @@
         "t1": 405.08
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-15 11:10 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Sideways",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "TCS",
+        "side": "BUY",
+        "score": 76,
+        "entry": 2656.23,
+        "stop": 2640.18,
+        "t1": 2705.6
+      },
+      {
+        "symbol": "VMM",
+        "side": "SELL",
+        "score": 75,
+        "entry": 80.02,
+        "stop": 80.57,
+        "t1": 78.4
+      },
+      {
+        "symbol": "PATANJALI",
+        "side": "SELL",
+        "score": 75,
+        "entry": 336.38,
+        "stop": 339.12,
+        "t1": 328.71
+      }
+    ]
   }
 ]
