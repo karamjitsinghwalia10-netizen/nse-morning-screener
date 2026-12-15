@@ -318,5 +318,14 @@
         "t1": 2008.09
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-15 15:07 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Mildly bullish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
