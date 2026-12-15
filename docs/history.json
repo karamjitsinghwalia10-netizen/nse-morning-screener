@@ -284,5 +284,39 @@
         "t1": 328.71
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-15 12:53 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "SUNPHARMA",
+        "side": "BUY",
+        "score": 83,
+        "entry": 2009.8,
+        "stop": 1998.3,
+        "t1": 2045.86
+      },
+      {
+        "symbol": "TCS",
+        "side": "BUY",
+        "score": 78,
+        "entry": 2673.14,
+        "stop": 2660.57,
+        "t1": 2715.66
+      },
+      {
+        "symbol": "BHARATFORG",
+        "side": "BUY",
+        "score": 75,
+        "entry": 1967.98,
+        "stop": 1954.32,
+        "t1": 2008.09
+      }
+    ]
   }
 ]
