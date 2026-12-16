@@ -424,5 +424,39 @@
         "t1": 372.88
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-16 13:57 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "VEDL",
+        "side": "SELL",
+        "score": 80,
+        "entry": 227.05,
+        "stop": 228.11,
+        "t1": 223.45
+      },
+      {
+        "symbol": "RELIANCE",
+        "side": "SELL",
+        "score": 78,
+        "entry": 1246.08,
+        "stop": 1250.42,
+        "t1": 1229.3
+      },
+      {
+        "symbol": "IDEA",
+        "side": "SELL",
+        "score": 76,
+        "entry": 11.17,
+        "stop": 11.26,
+        "t1": 10.92
+      }
+    ]
   }
 ]
