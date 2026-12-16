@@ -458,5 +458,39 @@
         "t1": 10.92
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-16 14:58 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "VEDL",
+        "side": "SELL",
+        "score": 80,
+        "entry": 225.99,
+        "stop": 227.36,
+        "t1": 221.78
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "side": "BUY",
+        "score": 79,
+        "entry": 2081.14,
+        "stop": 2069.07,
+        "t1": 2118.81
+      },
+      {
+        "symbol": "RELIANCE",
+        "side": "SELL",
+        "score": 78,
+        "entry": 1245.58,
+        "stop": 1250.22,
+        "t1": 1228.2
+      }
+    ]
   }
 ]
