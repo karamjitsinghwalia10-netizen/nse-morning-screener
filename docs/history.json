@@ -372,5 +372,23 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-16 11:45 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Sideways",
+    "verdict": "1 setup pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "LT",
+        "side": "BUY",
+        "score": 78,
+        "entry": 4359.68,
+        "stop": 4342.93,
+        "t1": 4421.52
+      }
+    ]
   }
 ]
