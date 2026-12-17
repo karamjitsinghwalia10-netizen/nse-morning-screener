@@ -645,5 +645,14 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-17 16:24 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Mildly bullish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
