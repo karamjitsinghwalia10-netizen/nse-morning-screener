@@ -573,5 +573,23 @@
         "t1": 1211.28
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-17 13:00 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "1 setup pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "DIVISLAB",
+        "side": "BUY",
+        "score": 75,
+        "entry": 12780.39,
+        "stop": 12718.64,
+        "t1": 12986.96
+      }
+    ]
   }
 ]
