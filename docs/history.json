@@ -716,5 +716,31 @@
         "t1": 4346.56
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-18 13:00 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "LUPIN",
+        "side": "BUY",
+        "score": 89,
+        "entry": 2247.02,
+        "stop": 2237.98,
+        "t1": 2279.71
+      },
+      {
+        "symbol": "BSE",
+        "side": "BUY",
+        "score": 82,
+        "entry": 4265.53,
+        "stop": 4248.27,
+        "t1": 4327.78
+      }
+    ]
   }
 ]
