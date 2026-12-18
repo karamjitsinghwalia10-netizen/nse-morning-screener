@@ -742,5 +742,31 @@
         "t1": 4327.78
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-18 13:59 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "GROWW",
+        "side": "BUY",
+        "score": 85,
+        "entry": 245.04,
+        "stop": 243.12,
+        "t1": 250.47
+      },
+      {
+        "symbol": "APOLLOHOSP",
+        "side": "BUY",
+        "score": 80,
+        "entry": 9699.35,
+        "stop": 9665.17,
+        "t1": 9830.76
+      }
+    ]
   }
 ]
