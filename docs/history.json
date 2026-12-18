@@ -802,5 +802,39 @@
         "t1": 2291.93
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-18 15:01 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "GROWW",
+        "side": "BUY",
+        "score": 86,
+        "entry": 245.04,
+        "stop": 243.54,
+        "t1": 249.63
+      },
+      {
+        "symbol": "MAXHEALTH",
+        "side": "BUY",
+        "score": 81,
+        "entry": 1139.17,
+        "stop": 1135.33,
+        "t1": 1154.25
+      },
+      {
+        "symbol": "NYKAA",
+        "side": "BUY",
+        "score": 81,
+        "entry": 385.94,
+        "stop": 383.91,
+        "t1": 392.51
+      }
+    ]
   }
 ]
