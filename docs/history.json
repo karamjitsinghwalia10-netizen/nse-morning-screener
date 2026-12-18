@@ -768,5 +768,39 @@
         "t1": 9830.76
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-18 14:52 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "NYKAA",
+        "side": "BUY",
+        "score": 87,
+        "entry": 385.94,
+        "stop": 383.91,
+        "t1": 392.51
+      },
+      {
+        "symbol": "GROWW",
+        "side": "BUY",
+        "score": 85,
+        "entry": 245.04,
+        "stop": 243.66,
+        "t1": 249.39
+      },
+      {
+        "symbol": "LUPIN",
+        "side": "BUY",
+        "score": 83,
+        "entry": 2258.73,
+        "stop": 2249.47,
+        "t1": 2291.93
+      }
+    ]
   }
 ]
