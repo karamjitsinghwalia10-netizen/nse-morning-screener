@@ -690,5 +690,31 @@
         "t1": 2257.04
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-18 11:43 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "CIPLA",
+        "side": "BUY",
+        "score": 80,
+        "entry": 1545.27,
+        "stop": 1538.13,
+        "t1": 1569.59
+      },
+      {
+        "symbol": "BSE",
+        "side": "BUY",
+        "score": 76,
+        "entry": 4265.53,
+        "stop": 4238.88,
+        "t1": 4346.56
+      }
+    ]
   }
 ]
