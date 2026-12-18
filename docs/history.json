@@ -654,5 +654,14 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-18 09:33 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Sideways",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
