@@ -836,5 +836,14 @@
         "t1": 392.51
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-18 15:49 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Strong bullish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
