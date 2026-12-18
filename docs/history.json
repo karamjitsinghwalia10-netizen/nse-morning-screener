@@ -672,5 +672,23 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-18 10:57 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bullish",
+    "verdict": "1 setup pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "LUPIN",
+        "side": "BUY",
+        "score": 76,
+        "entry": 2217.61,
+        "stop": 2205.1,
+        "t1": 2257.04
+      }
+    ]
   }
 ]
