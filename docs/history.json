@@ -958,5 +958,14 @@
         "t1": 1972.18
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-21 15:10 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Mildly bearish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
