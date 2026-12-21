@@ -872,5 +872,31 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-21 11:28 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "AMBUJACEM",
+        "side": "SELL",
+        "score": 82,
+        "entry": 327.99,
+        "stop": 329.91,
+        "t1": 322.02
+      },
+      {
+        "symbol": "PFC",
+        "side": "SELL",
+        "score": 77,
+        "entry": 307.9,
+        "stop": 309.82,
+        "t1": 302.06
+      }
+    ]
   }
 ]
