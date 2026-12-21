@@ -898,5 +898,31 @@
         "t1": 302.06
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-21 12:51 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "JIOFIN",
+        "side": "SELL",
+        "score": 82,
+        "entry": 206.38,
+        "stop": 207.33,
+        "t1": 203.14
+      },
+      {
+        "symbol": "AMBUJACEM",
+        "side": "SELL",
+        "score": 76,
+        "entry": 327.14,
+        "stop": 328.86,
+        "t1": 321.57
+      }
+    ]
   }
 ]
