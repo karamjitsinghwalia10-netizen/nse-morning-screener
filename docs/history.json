@@ -1021,5 +1021,39 @@
         "t1": 297.28
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-22 11:07 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "ASHOKLEY",
+        "side": "SELL",
+        "score": 93,
+        "entry": 141.43,
+        "stop": 142.07,
+        "t1": 139.23
+      },
+      {
+        "symbol": "IDEA",
+        "side": "SELL",
+        "score": 83,
+        "entry": 10.75,
+        "stop": 10.84,
+        "t1": 10.5
+      },
+      {
+        "symbol": "GMRAIRPORT",
+        "side": "SELL",
+        "score": 81,
+        "entry": 90.13,
+        "stop": 90.57,
+        "t1": 88.66
+      }
+    ]
   }
 ]
