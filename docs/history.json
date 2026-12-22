@@ -1157,5 +1157,31 @@
         "t1": 311.05
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-22 15:03 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "AMBUJACEM",
+        "side": "SELL",
+        "score": 76,
+        "entry": 315.44,
+        "stop": 317.26,
+        "t1": 309.75
+      },
+      {
+        "symbol": "SBICARD",
+        "side": "SELL",
+        "score": 75,
+        "entry": 531.98,
+        "stop": 535.42,
+        "t1": 521.64
+      }
+    ]
   }
 ]
