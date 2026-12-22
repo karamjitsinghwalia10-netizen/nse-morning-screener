@@ -1123,5 +1123,39 @@
         "t1": 357.89
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-22 14:09 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "JIOFIN",
+        "side": "SELL",
+        "score": 84,
+        "entry": 200.25,
+        "stop": 201.41,
+        "t1": 196.63
+      },
+      {
+        "symbol": "PIIND",
+        "side": "SELL",
+        "score": 84,
+        "entry": 1273.06,
+        "stop": 1281.14,
+        "t1": 1248.63
+      },
+      {
+        "symbol": "AMBUJACEM",
+        "side": "SELL",
+        "score": 77,
+        "entry": 316.04,
+        "stop": 317.51,
+        "t1": 311.05
+      }
+    ]
   }
 ]
