@@ -1089,5 +1089,39 @@
         "t1": 478.28
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-22 13:16 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "JIOFIN",
+        "side": "SELL",
+        "score": 90,
+        "entry": 200.52,
+        "stop": 201.26,
+        "t1": 197.74
+      },
+      {
+        "symbol": "RVNL",
+        "side": "SELL",
+        "score": 84,
+        "entry": 176.86,
+        "stop": 177.88,
+        "t1": 173.67
+      },
+      {
+        "symbol": "INDUSTOWER",
+        "side": "SELL",
+        "score": 81,
+        "entry": 362.87,
+        "stop": 364.18,
+        "t1": 357.89
+      }
+    ]
   }
 ]
