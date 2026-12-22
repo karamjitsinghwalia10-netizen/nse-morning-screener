@@ -1055,5 +1055,39 @@
         "t1": 88.66
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-22 11:59 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "JIOFIN",
+        "side": "SELL",
+        "score": 91,
+        "entry": 201.45,
+        "stop": 202.6,
+        "t1": 197.84
+      },
+      {
+        "symbol": "SUZLON",
+        "side": "SELL",
+        "score": 88,
+        "entry": 30.78,
+        "stop": 30.94,
+        "t1": 30.26
+      },
+      {
+        "symbol": "UPL",
+        "side": "SELL",
+        "score": 82,
+        "entry": 489.26,
+        "stop": 493.16,
+        "t1": 478.28
+      }
+    ]
   }
 ]
