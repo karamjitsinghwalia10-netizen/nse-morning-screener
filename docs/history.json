@@ -1237,5 +1237,31 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-23 11:17 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "APLAPOLLO",
+        "side": "SELL",
+        "score": 77,
+        "entry": 1610.79,
+        "stop": 1620.44,
+        "t1": 1581.02
+      },
+      {
+        "symbol": "ADANIENSOL",
+        "side": "SELL",
+        "score": 76,
+        "entry": 1247.68,
+        "stop": 1256.03,
+        "t1": 1222.87
+      }
+    ]
   }
 ]
