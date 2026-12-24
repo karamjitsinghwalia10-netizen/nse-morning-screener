@@ -1413,5 +1413,31 @@
         "t1": 2253.46
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-24 13:23 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "MPHASIS",
+        "side": "SELL",
+        "score": 84,
+        "entry": 2300.25,
+        "stop": 2316.96,
+        "t1": 2251.88
+      },
+      {
+        "symbol": "BRITANNIA",
+        "side": "SELL",
+        "score": 78,
+        "entry": 4668.26,
+        "stop": 4681.24,
+        "t1": 4611.96
+      }
+    ]
   }
 ]
