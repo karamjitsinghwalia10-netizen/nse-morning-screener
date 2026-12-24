@@ -1483,5 +1483,14 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-24 16:31 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Strong bearish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
