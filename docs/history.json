@@ -1361,5 +1361,31 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-24 11:18 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "BHARTIARTL",
+        "side": "SELL",
+        "score": 77,
+        "entry": 1935.13,
+        "stop": 1940.77,
+        "t1": 1911.27
+      },
+      {
+        "symbol": "POLYCAB",
+        "side": "SELL",
+        "score": 75,
+        "entry": 7056.97,
+        "stop": 7093.04,
+        "t1": 6938.96
+      }
+    ]
   }
 ]
