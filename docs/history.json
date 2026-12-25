@@ -1528,5 +1528,14 @@
     "verdict": "No session today. No trade",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-25 13:40 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Mildly bearish",
+    "verdict": "No session today. No trade",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
