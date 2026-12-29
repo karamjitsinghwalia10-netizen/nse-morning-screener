@@ -1680,5 +1680,31 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-29 10:41 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "TMCV",
+        "side": "SELL",
+        "score": 82,
+        "entry": 391.8,
+        "stop": 394.65,
+        "t1": 383.55
+      },
+      {
+        "symbol": "GODREJCP",
+        "side": "SELL",
+        "score": 80,
+        "entry": 838.28,
+        "stop": 842.64,
+        "t1": 824.11
+      }
+    ]
   }
 ]
