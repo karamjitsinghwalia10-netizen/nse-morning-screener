@@ -1706,5 +1706,31 @@
         "t1": 824.11
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-29 11:17 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "2 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "ASHOKLEY",
+        "side": "SELL",
+        "score": 88,
+        "entry": 137.77,
+        "stop": 138.58,
+        "t1": 135.25
+      },
+      {
+        "symbol": "RELIANCE",
+        "side": "SELL",
+        "score": 83,
+        "entry": 1217.39,
+        "stop": 1222.51,
+        "t1": 1199.24
+      }
+    ]
   }
 ]
