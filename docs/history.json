@@ -1800,5 +1800,39 @@
         "t1": 176.85
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-29 14:46 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "INDUSTOWER",
+        "side": "SELL",
+        "score": 86,
+        "entry": 354.57,
+        "stop": 356.08,
+        "t1": 349.25
+      },
+      {
+        "symbol": "GODREJPROP",
+        "side": "SELL",
+        "score": 80,
+        "entry": 1733.13,
+        "stop": 1743.97,
+        "t1": 1700.18
+      },
+      {
+        "symbol": "WAAREEENER",
+        "side": "SELL",
+        "score": 79,
+        "entry": 1917.34,
+        "stop": 1923.76,
+        "t1": 1892.04
+      }
+    ]
   }
 ]
