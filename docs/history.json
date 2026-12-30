@@ -1888,5 +1888,39 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-30 11:20 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "HINDCOPPER",
+        "side": "SELL",
+        "score": 82,
+        "entry": 358.17,
+        "stop": 360.08,
+        "t1": 352.02
+      },
+      {
+        "symbol": "POLYCAB",
+        "side": "SELL",
+        "score": 82,
+        "entry": 6943.03,
+        "stop": 6990.99,
+        "t1": 6801.98
+      },
+      {
+        "symbol": "PIIND",
+        "side": "SELL",
+        "score": 78,
+        "entry": 1254.97,
+        "stop": 1260.63,
+        "t1": 1235.49
+      }
+    ]
   }
 ]
