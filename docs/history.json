@@ -1990,5 +1990,39 @@
         "t1": 821.66
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-30 14:33 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "HINDCOPPER",
+        "side": "SELL",
+        "score": 92,
+        "entry": 350.07,
+        "stop": 352.33,
+        "t1": 343.27
+      },
+      {
+        "symbol": "POLYCAB",
+        "side": "SELL",
+        "score": 86,
+        "entry": 6837.58,
+        "stop": 6887.94,
+        "t1": 6692.42
+      },
+      {
+        "symbol": "DABUR",
+        "side": "SELL",
+        "score": 83,
+        "entry": 364.32,
+        "stop": 367.03,
+        "t1": 356.53
+      }
+    ]
   }
 ]
