@@ -1922,5 +1922,39 @@
         "t1": 1235.49
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-30 12:29 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "SUPREMEIND",
+        "side": "SELL",
+        "score": 86,
+        "entry": 2857.27,
+        "stop": 2867.53,
+        "t1": 2818.18
+      },
+      {
+        "symbol": "HINDALCO",
+        "side": "SELL",
+        "score": 85,
+        "entry": 885.71,
+        "stop": 890.9,
+        "t1": 869.57
+      },
+      {
+        "symbol": "PIIND",
+        "side": "SELL",
+        "score": 81,
+        "entry": 1246.38,
+        "stop": 1251.73,
+        "t1": 1227.58
+      }
+    ]
   }
 ]
