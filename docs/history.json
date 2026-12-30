@@ -1956,5 +1956,39 @@
         "t1": 1227.58
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-30 13:39 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Strong bearish",
+    "verdict": "3 setups pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "HINDCOPPER",
+        "side": "SELL",
+        "score": 92,
+        "entry": 350.12,
+        "stop": 351.73,
+        "t1": 344.62
+      },
+      {
+        "symbol": "KEI",
+        "side": "SELL",
+        "score": 89,
+        "entry": 3416.29,
+        "stop": 3432.42,
+        "t1": 3361.82
+      },
+      {
+        "symbol": "INDIANB",
+        "side": "SELL",
+        "score": 80,
+        "entry": 836.28,
+        "stop": 840.87,
+        "t1": 821.66
+      }
+    ]
   }
 ]
