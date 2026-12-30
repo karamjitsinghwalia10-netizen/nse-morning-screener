@@ -1879,5 +1879,14 @@
         "t1": 2306.9
       }
     ]
+  },
+  {
+    "run_ts": "2026-12-30 10:23 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Sideways",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
