@@ -2078,5 +2078,23 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2026-12-31 12:32 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "1 setup pass every rule",
+    "final_decision": "TRADE SETUPS AVAILABLE",
+    "setups": [
+      {
+        "symbol": "MPHASIS",
+        "side": "SELL",
+        "score": 79,
+        "entry": 2226.29,
+        "stop": 2239.08,
+        "t1": 2186.24
+      }
+    ]
   }
 ]
