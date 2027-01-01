@@ -2186,5 +2186,14 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2027-01-01 23:11 IST",
+    "is_replay": false,
+    "mode": "swing",
+    "regime": "Sideways",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
