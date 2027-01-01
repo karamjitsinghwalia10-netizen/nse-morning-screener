@@ -2141,5 +2141,14 @@
     "verdict": "No trade right now",
     "final_decision": "NO TRADE",
     "setups": []
+  },
+  {
+    "run_ts": "2027-01-01 09:44 IST",
+    "is_replay": false,
+    "mode": "intraday",
+    "regime": "Mildly bearish",
+    "verdict": "No trade right now",
+    "final_decision": "NO TRADE",
+    "setups": []
   }
 ]
